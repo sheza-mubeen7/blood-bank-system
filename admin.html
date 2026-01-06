@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" href="../assets/logo-removebg-preview.png" />
+  <title>Blood Bank Admin — Inventory</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root{
+      --bg0:#070A12;
+      --bg1:#0B1020;
+      --card: rgba(255,255,255,.06);
+      --card2: rgba(255,255,255,.09);
+      --stroke: rgba(255,255,255,.10);
+      --stroke2: rgba(255,255,255,.14);
+      --text: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.70);
+      --muted2: rgba(255,255,255,.58);
+      --shadow: 0 18px 50px rgba(0,0,0,.45);
+      --shadow2: 0 10px 30px rgba(0,0,0,.35);
+    }
+
+    html, body { height: 100%; }
+    body{
+      background:
+        radial-gradient(1200px 800px at 10% 10%, rgba(239, 68, 68,.18), transparent 55%),
+        radial-gradient(900px 700px at 95% 20%, rgba(99, 102, 241,.14), transparent 55%),
+        radial-gradient(1000px 900px at 30% 100%, rgba(34, 197, 94,.10), transparent 55%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* Glass utility */
+    .glass{
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.05));
+      border: 1px solid var(--stroke);
+      box-shadow: var(--shadow2);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .glass-strong{
+      background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.06));
+      border: 1px solid var(--stroke2);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    /* Smooth */
+    * { scroll-behavior: smooth; }
+    .fade-in {
+      animation: fadeIn .55s ease both;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .lift:hover { transform: translateY(-2px); }
+    .lift { transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar{ width: 10px; height: 10px; }
+    ::-webkit-scrollbar-thumb{
+      background: rgba(255,255,255,.14);
+      border-radius: 999px;
+      border: 2px solid rgba(0,0,0,.2);
+    }
+    ::-webkit-scrollbar-track{ background: rgba(0,0,0,.12); }
+
+    /* Input focus ring */
+    .field:focus{
+      outline: none;
+      box-shadow: 0 0 0 4px rgba(239, 68, 68, .18);
+      border-color: rgba(239, 68, 68, .45);
+    }
+
+    /* Table sticky header shadow */
+    .sticky-shadow{
+      box-shadow: 0 10px 24px rgba(0,0,0,.28);
+    }
+
+    /* Toast */
+    .toast{
+      transform: translateY(10px);
+      opacity: 0;
+      transition: transform .22s ease, opacity .22s ease;
+    }
+    .toast.show{
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* Drawer */
+    .drawer-backdrop{
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s ease;
+    }
+    .drawer-backdrop.open{
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .drawer{
+      transform: translateX(105%);
+      transition: transform .26s ease;
+    }
+    .drawer.open{
+      transform: translateX(0);
+    }
+
+    /* Reduce motion */
+    @media (prefers-reduced-motion: reduce){
+      .fade-in, .lift, .toast, .drawer, .drawer-backdrop { animation: none !important; transition: none !important; }
+      * { scroll-behavior: auto; }
+    }
+  </style>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ["ui-sans-serif","system-ui","-apple-system","Segoe UI","Inter","Roboto","Arial","Noto Sans","sans-serif"]
+          }
+        }
+      }
+    }
+  </script>
+</head>
+
+<body class="font-sans antialiased">
+  <!-- Top bar -->
+  <header class="sticky top-0 z-40">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-3">
+      <div class="glass-strong rounded-2xl px-3 sm:px-4 py-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <button id="btnOpenSidebar" class="md:hidden inline-flex items-center justify-center h-10 w-10 rounded-xl border border-white/10 hover:border-white/20 hover:bg-white/5 transition" aria-label="Open navigation">
+            <i data-lucide="menu" class="h-5 w-5"></i>
+          </button>
+
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="h-10 w-10 rounded-xl bg-gradient-to-br from-red-500/95 to-rose-500/70 shadow-lg shadow-red-500/20 grid place-items-center border border-white/10">
+              <i data-lucide="droplet" class="h-5 w-5"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 min-w-0">
+                <h1 class="text-base sm:text-lg font-semibold tracking-tight truncate">Blood Bank Admin</h1>
+                <span class="hidden sm:inline-flex items-center rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-xs text-white/75">Inventory</span>
+              </div>
+              <p class="text-xs text-white/60 truncate">Manage blood units, thresholds, and stock health</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btnQuickAdd" class="hidden sm:inline-flex items-center gap-2 h-10 px-3 rounded-xl bg-gradient-to-b from-red-500/95 to-rose-600/85 hover:brightness-110 transition shadow-lg shadow-red-500/20">
+            <i data-lucide="plus" class="h-4 w-4"></i>
+            <span class="text-sm font-medium">Add Units</span>
+          </button>
+
+          <button id="btnExport" class="inline-flex items-center gap-2 h-10 px-3 rounded-xl border border-white/10 hover:border-white/20 hover:bg-white/5 transition">
+            <i data-lucide="download" class="h-4 w-4"></i>
+            <span class="hidden sm:inline text-sm">Export</span>
+          </button>
+
+          <button id="btnTheme" class="inline-flex items-center justify-center h-10 w-10 rounded-xl border border-white/10 hover:border-white/20 hover:bg-white/5 transition" aria-label="Toggle contrast">
+            <i data-lucide="sparkles" class="h-5 w-5"></i>
+          </button>
+
+          <div class="hidden sm:flex items-center gap-2 pl-1">
+            <div class="h-10 w-10 rounded-xl border border-white/10 bg-white/5 grid place-items-center overflow-hidden">
+              <span class="text-sm font-semibold">AP</span>
+            </div>
+            <div class="leading-tight">
+              <div class="text-sm font-semibold">Admin</div>
+              <div class="text-xs text-white/60">Operations</div>
+            </div>
+            <div class="flex items-center gap-4">
+
+  <a href="home.html"
+     class="inline-flex items-center gap-2 rounded-xl
+            bg-white/10 border border-white/20
+            px-5 py-2.5 text-sm font-semibold text-white
+            hover:bg-white/20 transition focus-ring">
+     Home
+  </a>
+
+</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Layout -->
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pb-10">
+    <div class="grid md:grid-cols-[280px_1fr] gap-6 mt-4">
+      <!-- Sidebar -->
+      <aside class="hidden md:block fade-in">
+        <nav class="glass-strong rounded-2xl p-3 sticky top-[84px]">
+          <div class="px-2 py-2">
+            <div class="flex items-center justify-between">
+              <div class="text-xs uppercase tracking-wider text-white/55">Admin Panel</div>
+              <span class="inline-flex items-center gap-1 text-xs text-white/60">
+                <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+                Online
+              </span>
+            </div>
+          </div>
+
+          <div class="space-y-1 mt-2">
+            <a href="#inventory" class="group flex items-center gap-3 rounded-xl px-3 py-2.5 border border-white/0 hover:border-white/10 hover:bg-white/5 transition">
+              <span class="h-9 w-9 rounded-xl bg-white/5 border border-white/10 grid place-items-center group-hover:bg-white/8 transition">
+                <i data-lucide="database" class="h-4.5 w-4.5"></i>
+              </span>
+              <div class="min-w-0">
+                <div class="text-sm font-semibold">Blood Inventory</div>
+                <div class="text-xs text-white/60 truncate">Stock, status, thresholds</div>
+              </div>
+            </a>
+
+            <button id="btnOpenAdd" class="w-full group flex items-center gap-3 rounded-xl px-3 py-2.5 border border-white/0 hover:border-white/10 hover:bg-white/5 transition">
+              <span class="h-9 w-9 rounded-xl bg-white/5 border border-white/10 grid place-items-center group-hover:bg-white/8 transition">
+                <i data-lucide="plus-circle" class="h-4.5 w-4.5"></i>
+              </span>
+              <div class="min-w-0 text-left">
+                <div class="text-sm font-semibold">Add / Update Units</div>
+                <div class="text-xs text-white/60 truncate">Quick stock adjustments</div>
+              </div>
+            </button>
+
+            <button id="btnOpenAlerts" class="w-full group flex items-center gap-3 rounded-xl px-3 py-2.5 border border-white/0 hover:border-white/10 hover:bg-white/5 transition">
+              <span class="h-9 w-9 rounded-xl bg-white/5 border border-white/10 grid place-items-center group-hover:bg-white/8 transition">
+                <i data-lucide="bell" class="h-4.5 w-4.5"></i>
+              </span>
+              <div class="min-w-0 text-left">
+                <div class="text-sm font-semibold">Low Stock Alerts</div>
+                <div class="text-xs text-white/60 truncate">Review & resolve</div>
+              </div>
+            </button>
+
+            <button id="btnReset" class="w-full group flex items-center gap-3 rounded-xl px-3 py-2.5 border border-white/0 hover:border-white/10 hover:bg-white/5 transition">
+              <span class="h-9 w-9 rounded-xl bg-white/5 border border-white/10 grid place-items-center group-hover:bg-white/8 transition">
+                <i data-lucide="rotate-ccw" class="h-4.5 w-4.5"></i>
+              </span>
+              <div class="min-w-0 text-left">
+                <div class="text-sm font-semibold">Reset Demo Data</div>
+                <div class="text-xs text-white/60 truncate">Restore sample inventory</div>
+              </div>
+            </button>
+          </div>
+
+          <div class="mt-4 px-2">
+            <div class="rounded-2xl border border-white/10 bg-white/5 p-3">
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <div class="text-sm font-semibold">Inventory Health</div>
+                  <div class="text-xs text-white/60">Target ≥ 70%</div>
+                </div>
+                <div class="h-10 w-10 rounded-xl bg-gradient-to-br from-emerald-400/20 to-sky-400/15 border border-white/10 grid place-items-center">
+                  <i data-lucide="activity" class="h-5 w-5"></i>
+                </div>
+              </div>
+              <div class="mt-3">
+                <div class="h-2 rounded-full bg-black/25 overflow-hidden border border-white/10">
+                  <div id="healthBar" class="h-full w-0 rounded-full bg-gradient-to-r from-emerald-400 to-sky-400 transition-all"></div>
+                </div>
+                <div class="mt-2 flex items-center justify-between text-xs">
+                  <span class="text-white/60">Low groups</span>
+                  <span id="healthText" class="font-semibold">—</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 px-2">
+            <div class="text-xs text-white/50">
+              Tip: Use <span class="font-semibold text-white/70">Threshold</span> to define minimum units per blood group. Status updates automatically.
+            </div>
+          </div>
+        </nav>
+      </aside>
+
+      <!-- Main -->
+      <main class="fade-in">
+        <!-- KPI cards -->
+        <section class="grid sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div class="glass-strong rounded-2xl p-4 lift">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <div class="text-xs text-white/60">Total Units</div>
+                <div id="kpiTotal" class="mt-1 text-2xl font-semibold tracking-tight">—</div>
+                <div class="mt-2 text-xs text-white/55">Across all blood groups</div>
+              </div>
+              <div class="h-10 w-10 rounded-xl bg-white/5 border border-white/10 grid place-items-center">
+                <i data-lucide="layers" class="h-5 w-5"></i>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-strong rounded-2xl p-4 lift">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <div class="text-xs text-white/60">Low Stock</div>
+                <div id="kpiLow" class="mt-1 text-2xl font-semibold tracking-tight">—</div>
+                <div class="mt-2 text-xs text-white/55">Below threshold</div>
+              </div>
+              <div class="h-10 w-10 rounded-xl bg-red-500/15 border border-red-500/25 grid place-items-center shadow-sm shadow-red-500/15">
+                <i data-lucide="alert-triangle" class="h-5 w-5 text-red-200"></i>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-strong rounded-2xl p-4 lift">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <div class="text-xs text-white/60">Expiring Soon</div>
+                <div id="kpiExpiring" class="mt-1 text-2xl font-semibold tracking-tight">—</div>
+                <div class="mt-2 text-xs text-white/55">≤ 7 days</div>
+              </div>
+              <div class="h-10 w-10 rounded-xl bg-amber-400/15 border border-amber-400/25 grid place-items-center shadow-sm shadow-amber-400/15">
+                <i data-lucide="hourglass" class="h-5 w-5 text-amber-100"></i>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-strong rounded-2xl p-4 lift">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <div class="text-xs text-white/60">Last Updated</div>
+                <div id="kpiUpdated" class="mt-1 text-2xl font-semibold tracking-tight">—</div>
+                <div class="mt-2 text-xs text-white/55">Local time</div>
+              </div>
+              <div class="h-10 w-10 rounded-xl bg-sky-400/15 border border-sky-400/25 grid place-items-center shadow-sm shadow-sky-400/15">
+                <i data-lucide="clock" class="h-5 w-5 text-sky-100"></i>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Inventory -->
+        <section id="inventory" class="mt-6">
+          <div class="glass-strong rounded-2xl overflow-hidden">
+            <!-- Header -->
+            <div class="p-4 sm:p-5 border-b border-white/10 bg-white/3">
+              <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    <h2 class="text-lg sm:text-xl font-semibold tracking-tight">Blood Inventory</h2>
+                    <span id="badgeCount" class="inline-flex items-center rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-xs text-white/75">—</span>
+                  </div>
+                  <p class="mt-1 text-sm text-white/60">Filter, edit thresholds, and adjust units. Status is computed live.</p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-2 sm:items-center">
+                  <div class="relative">
+                    <i data-lucide="search" class="h-4 w-4 text-white/55 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                    <input id="searchInput" class="field w-full sm:w-72 h-10 pl-9 pr-3 rounded-xl bg-white/5 border border-white/10 text-sm text-white placeholder:text-white/40"
+                      placeholder="Search blood group (e.g., A+)" />
+                  </div>
+
+                  <select id="statusFilter" class="field h-10 rounded-xl bg-white/5 border border-white/10 text-sm text-white px-3">
+                    <option value="all">All statuses</option>
+                    <option value="healthy">Healthy</option>
+                    <option value="low">Low</option>
+                    <option value="critical">Critical</option>
+                    <option value="out">Out of stock</option>
+                  </select>
+
+                  <button id="btnAddMobile" class="sm:hidden inline-flex items-center justify-center gap-2 h-10 rounded-xl bg-gradient-to-b from-red-500/95 to-rose-600/85 hover:brightness-110 transition shadow-lg shadow-red-500/20">
+                    <i data-lucide="plus" class="h-4 w-4"></i>
+                    <span class="text-sm font-medium">Add Units</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Table -->
+            <div class="overflow-x-auto">
+              <table class="min-w-full">
+                <thead class="sticky top-0 z-10 bg-[#0b1020]/80 backdrop-blur border-b border-white/10 sticky-shadow">
+                  <tr class="text-left text-xs uppercase tracking-wider text-white/60">
+                    <th class="px-4 sm:px-5 py-3">Blood Group</th>
+                    <th class="px-4 sm:px-5 py-3">Units</th>
+                    <th class="px-4 sm:px-5 py-3">Threshold</th>
+                    <th class="px-4 sm:px-5 py-3">Expires (next)</th>
+                    <th class="px-4 sm:px-5 py-3">Status</th>
+                    <th class="px-4 sm:px-5 py-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="tableBody" class="divide-y divide-white/10">
+                  <!-- rows injected -->
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Footer -->
+            <div class="p-4 sm:p-5 border-t border-white/10 flex flex-col md:flex-row gap-3 md:items-center md:justify-between">
+              <div class="text-sm text-white/60">
+                Showing <span id="showingCount" class="font-semibold text-white/80">—</span> entries
+              </div>
+              <div class="flex flex-col sm:flex-row gap-2 sm:items-center">
+                <button id="btnResolveAll" class="inline-flex items-center justify-center gap-2 h-10 px-3 rounded-xl border border-white/10 hover:border-white/20 hover:bg-white/5 transition">
+                  <i data-lucide="check-check" class="h-4 w-4"></i>
+                  <span class="text-sm">Mark alerts reviewed</span>
+                </button>
+                <button id="btnOpenAdd2" class="inline-flex items-center justify-center gap-2 h-10 px-3 rounded-xl bg-white/5 border border-white/10 hover:border-white/20 hover:bg-white/8 transition">
+                  <i data-lucide="pencil-line" class="h-4 w-4"></i>
+                  <span class="text-sm">Open editor</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Alerts panel (inline) -->
+        <section class="mt-6">
+          <div class="glass-strong rounded-2xl p-4 sm:p-5">
+            <div class="flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
+              <div>
+                <h3 class="text-lg font-semibold tracking-tight">Low Stock Alerts</h3>
+                <p class="mt-1 text-sm text-white/60">Items below threshold or out of stock.</p>
+              </div>
+              <div class="flex gap-2">
+                <button id="btnCopyAlertSummary" class="inline-flex items-center gap-2 h-10 px-3 rounded-xl border border-white/10 hover:border-white/20 hover:bg-white/5 transition">
+                  <i data-lucide="copy" class="h-4 w-4"></i>
+                  <span class="text-sm">Copy summary</span>
+                </button>
+                <button id="btnNotify" class="inline-flex items-center gap-2 h-10 px-3 rounded-xl bg-gradient-to-b from-sky-500/90 to-indigo-600/80 hover:brightness-110 transition shadow-lg shadow-indigo-500/15">
+                  <i data-lucide="send" class="h-4 w-4"></i>
+                  <span class="text-sm font-medium">Notify staff</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="mt-4 grid lg:grid-cols-2 gap-4">
+              <div class="rounded-2xl border border-white/10 bg-white/5 p-4">
+                <div class="flex items-center justify-between">
+                  <div class="text-sm font-semibold">Alert List</div>
+                  <span id="alertBadge" class="inline-flex items-center rounded-full border border-red-500/25 bg-red-500/10 px-2.5 py-1 text-xs text-red-100">—</span>
+                </div>
+                <div id="alertList" class="mt-3 space-y-2">
+                  <!-- alerts injected -->
+                </div>
+              </div>
+
+              <div class="rounded-2xl border border-white/10 bg-white/5 p-4">
+                <div class="flex items-center justify-between">
+                  <div class="text-sm font-semibold">Suggested Actions</div>
+                  <span class="text-xs text-white/55">Smart tips</span>
+                </div>
+                <ul id="tips" class="mt-3 space-y-3 text-sm text-white/70">
+                  <!-- tips injected -->
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <footer class="mt-8 text-center text-xs text-white/45">
+          © <span id="year"></span> Blood Bank Management System — Admin Inventory (Frontend Demo)
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <!-- Mobile Sidebar Drawer -->
+  <div id="drawerBackdrop" class="drawer-backdrop fixed inset-0 z-50 bg-black/55"></div>
+  <div id="drawer" class="drawer fixed right-0 top-0 z-50 h-full w-[86%] max-w-sm">
+    <div class="h-full glass-strong border-l border-white/10 p-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="h-10 w-10 rounded-xl bg-gradient-to-br from-red-500/95 to-rose-500/70 shadow-lg shadow-red-500/20 grid place-items-center border border-white/10">
+            <i data-lucide="droplet" class="h-5 w-5"></i>
+          </div>
+          <div>
+            <div class="text-sm font-semibold">Admin Panel</div>
+            <div class="text-xs text-white/60">Navigation</div>
+          </div>
+        </div>
+        <button id="btnCloseSidebar" class="inline-flex items-center justify-center h-10 w-10 rounded-xl border border-white/10 hover:border-white/20 hover:bg-white/5 transition" aria-label="Close navigation">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+
+      <div class="mt-4 space-y-2">
+        <a href="#inventory" class="flex items-center gap-3 rounded-xl px-3 py-3 border border-white/10 bg-white/5 hover:bg-white/8 transition" onclick="window.__closeDrawer?.()">
+          <i data-lucide="database" class="h-4.5 w-4.5"></i>
+          <span class="text-sm font-semibold">Blood Inventory</span>
+        </a>
+        <button id="btnOpenAddMobileNav" class="w-full flex items-center gap-3 rounded-xl px-3 py-3 border border-white/10 bg-white/5 hover:bg-white/8 transition">
+          <i data-lucide="plus-circle" class="h-4.5 w-4.5"></i>
+          <span class="text-sm font-semibold">Add / Update Units</span>
+        </button>
+        <button id="btnOpenAlertsMobileNav" class="w-full flex items-center gap-3 rounded-xl px-3 py-3 border border-white/10 bg-white/5 hover:bg-white/8 transition">
+          <i data-lucide="bell" class="h-4.5 w-4.5"></i>
+          <span class="text-sm font-semibold">Low Stock Alerts</span>
+        </button>
+        <button id="btnResetMobile" class="w-full flex items-center gap-3 rounded-xl px-3 py-3 border border-white/10 bg-white/5 hover:bg-white/8 transition">
+          <i data-lucide="rotate-ccw" class="h-4.5 w-4.5"></i>
+          <span class="text-sm font-semibold">Reset Demo Data</span>
+        </button>
+      </div>
+
+      <div class="mt-6 rounded-2xl border border-white/10 bg-white/5 p-4">
+        <div class="text-sm font-semibold">Inventory Health</div>
+        <div class="mt-2 h-2 rounded-full bg-black/25 overflow-hidden border border-white/10">
+          <div id="healthBarMobile" class="h-full w-0 rounded-full bg-gradient-to-r from-emerald-400 to-sky-400 transition-all"></div>
+        </div>
+        <div class="mt-2 flex items-center justify-between text-xs">
+          <span class="text-white/60">Low groups</span>
+          <span id="healthTextMobile" class="font-semibold">—</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add/Update Modal -->
+  <div id="modalBackdrop" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/55 p-3">
+    <div class="w-full max-w-2xl glass-strong rounded-2xl border border-white/10 overflow-hidden">
+      <div class="p-4 sm:p-5 border-b border-white/10 flex items-start justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <h3 class="text-lg font-semibold tracking-tight">Add / Update Units</h3>
+            <span class="inline-flex items-center rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-xs text-white/70">Quick editor</span>
+          </div>
+          <p class="mt-1 text-sm text-white/60">Adjust units, thresholds, and expiration (next earliest). Changes are local (demo).</p>
+        </div>
+        <button id="btnCloseModal" class="inline-flex items-center justify-center h-10 w-10 rounded-xl border border-white/10 hover:border-white/20 hover:bg-white/5 transition" aria-label="Close editor">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+
+      <div class="p-4 sm:p-5">
+        <form id="editForm" class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="text-xs text-white/60">Blood Group</label>
+            <select id="formGroup" class="field mt-1 w-full h-11 rounded-xl bg-white/5 border border-white/10 text-sm text-white px-3">
+              <!-- injected -->
+            </select>
+          </div>
+
+          <div>
+            <label class="text-xs text-white/60">Operation</label>
+            <div class="mt-1 grid grid-cols-2 gap-2">
+              <label class="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 cursor-pointer hover:bg-white/8 transition">
+                <input type="radio" name="op" value="add" class="accent-red-400" checked>
+                <span class="text-sm font-medium">Add</span>
+                <span class="text-xs text-white/55">(donation)</span>
+              </label>
+              <label class="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 cursor-pointer hover:bg-white/8 transition">
+                <input type="radio" name="op" value="remove" class="accent-red-400">
+                <span class="text-sm font-medium">Remove</span>
+                <span class="text-xs text-white/55">(issue)</span>
+              </label>
+            </div>
+          </div>
+
+          <div>
+            <label class="text-xs text-white/60">Units</label>
+            <input id="formUnits" type="number" min="0" step="1" inputmode="numeric"
+              class="field mt-1 w-full h-11 rounded-xl bg-white/5 border border-white/10 text-sm text-white px-3"
+              placeholder="e.g., 5" required />
+            <p class="mt-1 text-xs text-white/45">Applies as add/remove based on operation.</p>
+          </div>
+
+          <div>
+            <label class="text-xs text-white/60">Threshold (min units)</label>
+            <input id="formThreshold" type="number" min="0" step="1" inputmode="numeric"
+              class="field mt-1 w-full h-11 rounded-xl bg-white/5 border border-white/10 text-sm text-white px-3"
+              placeholder="e.g., 12" />
+            <p class="mt-1 text-xs text-white/45">Optional — set to override existing.</p>
+          </div>
+
+          <div class="sm:col-span-2">
+            <label class="text-xs text-white/60">Next Expiration Date</label>
+            <div class="mt-1 grid sm:grid-cols-2 gap-2">
+              <input id="formExpiry" type="date"
+                class="field w-full h-11 rounded-xl bg-white/5 border border-white/10 text-sm text-white px-3" />
+              <div class="rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white/70 flex items-center justify-between">
+                <span>Est. days left</span>
+                <span id="daysLeft" class="font-semibold text-white/85">—</span>
+              </div>
+            </div>
+            <p class="mt-1 text-xs text-white/45">This represents the earliest expiring unit batch for the group.</p>
+          </div>
+
+          <div class="sm:col-span-2 flex flex-col sm:flex-row gap-2 sm:items-center sm:justify-between pt-2">
+            <div class="text-xs text-white/55">
+              Tip: You can also edit thresholds inline in the table.
+            </div>
+            <div class="flex gap-2">
+              <button type="button" id="btnDeleteGroup" class="inline-flex items-center justify-center gap-2 h-10 px-3 rounded-xl border border-red-500/25 bg-red-500/10 hover:bg-red-500/15 transition text-red-50">
+                <i data-lucide="trash-2" class="h-4 w-4"></i>
+                <span class="text-sm">Clear stock</span>
+              </button>
+              <button type="submit" class="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl bg-gradient-to-b from-red-500/95 to-rose-600/85 hover:brightness-110 transition shadow-lg shadow-red-500/20">
+                <i data-lucide="save" class="h-4 w-4"></i>
+                <span class="text-sm font-semibold">Apply</span>
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[60] w-[92%] max-w-md">
+    <div id="toast" class="toast glass-strong rounded-2xl px-4 py-3 border border-white/10 flex items-start gap-3">
+      <div id="toastIcon" class="mt-0.5 h-9 w-9 rounded-xl bg-white/5 border border-white/10 grid place-items-center">
+        <i data-lucide="check" class="h-5 w-5"></i>
+      </div>
+      <div class="min-w-0">
+        <div id="toastTitle" class="text-sm font-semibold">Saved</div>
+        <div id="toastMsg" class="text-xs text-white/60 mt-0.5">Changes applied.</div>
+      </div>
+      <button id="toastClose" class="ml-auto inline-flex items-center justify-center h-9 w-9 rounded-xl border border-white/10 hover:border-white/20 hover:bg-white/5 transition" aria-label="Close toast">
+        <i data-lucide="x" class="h-4.5 w-4.5"></i>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // Demo data
+    // const defaultInventory = [
+    //   { group: "A+", units: 24, threshold: 14, expiry: nextDate(14) },
+    //   { group: "A-", units: 9,  threshold: 10, expiry: nextDate(5)  },
+    //   { group: "B+", units: 16, threshold: 12, expiry: nextDate(9)  },
+    //   { group: "B-", units: 4,  threshold: 8,  expiry: nextDate(3)  },
+    //   { group: "AB+", units: 7, threshold: 8,  expiry: nextDate(12) },
+    //   { group: "AB-", units: 2, threshold: 6,  expiry: nextDate(2)  },
+    //   { group: "O+", units: 31, threshold: 18, expiry: nextDate(10) },
+    //   { group: "O-", units: 6, threshold: 12, expiry: nextDate(6)  }
+    // ];
+
+    
+      let state = {
+        inventory: [],      
+        loading: true,
+        error: null,
+        lastUpdated: null
+      };
+
+
+    // Helpers
+    function nextDate(daysFromNow){
+      const d = new Date();
+      d.setDate(d.getDate() + daysFromNow);
+      return d.toISOString().slice(0,10);
+    }
+    function daysUntil(dateStr){
+      if(!dateStr) return null;
+      const today = new Date();
+      const d = new Date(dateStr + "T00:00:00");
+      const ms = d - new Date(today.toISOString().slice(0,10) + "T00:00:00");
+      return Math.round(ms / (1000*60*60*24));
+    }
+    function clamp(n, min, max){ return Math.max(min, Math.min(max, n)); }
+    function formatLocalTime(d){
+      return d.toLocaleString([], { year: "numeric", month: "short", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+    }
+    // function saveInventory(){
+    //   localStorage.setItem(STORAGE_KEY, JSON.stringify(state.inventory));
+    // }
+    // function loadInventory(){
+    //   try{
+    //     const raw = localStorage.getItem(STORAGE_KEY);
+    //     if(!raw) return structuredClone(defaultInventory);
+    //     const parsed = JSON.parse(raw);
+    //     if(!Array.isArray(parsed) || parsed.length === 0) return structuredClone(defaultInventory);
+    //     return parsed.map(x => ({
+    //       group: String(x.group),
+    //       units: Number.isFinite(+x.units) ? Math.max(0, Math.floor(+x.units)) : 0,
+    //       threshold: Number.isFinite(+x.threshold) ? Math.max(0, Math.floor(+x.threshold)) : 0,
+    //       expiry: x.expiry ? String(x.expiry) : ""
+    //     }));
+    //   }catch{
+    //     return structuredClone(defaultInventory);
+    //   }
+    // }
+
+    function statusFor(item){
+      const u = item.units;
+      const t = item.threshold;
+      if(u <= 0) return { key: "out", label: "Out of stock", cls: "bg-white/5 border-white/10 text-white/75", dot: "bg-white/40" };
+      if(u < Math.max(1, Math.ceil(t * 0.5))) return { key: "critical", label: "Critical", cls: "bg-red-500/12 border-red-500/25 text-red-100", dot: "bg-red-400" };
+      if(u < t) return { key: "low", label: "Low", cls: "bg-amber-400/12 border-amber-400/25 text-amber-100", dot: "bg-amber-300" };
+      return { key: "healthy", label: "Healthy", cls: "bg-emerald-400/10 border-emerald-400/25 text-emerald-100", dot: "bg-emerald-400" };
+    }
+
+    function computeKPIs(filtered){
+      const total = state.inventory.reduce((s,x)=>s+x.units,0);
+      const lowCount = state.inventory.filter(x => ["low","critical","out"].includes(statusFor(x).key)).length;
+      const expiringSoon = state.inventory.filter(x => {
+        const d = daysUntil(x.expiry);
+        return d !== null && d <= 7;
+      }).length;
+
+      document.getElementById("kpiTotal").textContent = total.toLocaleString();
+      document.getElementById("kpiLow").textContent = lowCount.toLocaleString();
+      document.getElementById("kpiExpiring").textContent = expiringSoon.toLocaleString();
+      document.getElementById("kpiUpdated").textContent = formatLocalTime(state.lastUpdated);
+
+      document.getElementById("badgeCount").textContent = `${filtered.length} groups`;
+      document.getElementById("showingCount").textContent = `${filtered.length}`;
+
+      // Health: percent of groups not low/critical/out
+      const groups = state.inventory.length || 1;
+      const healthy = state.inventory.filter(x => statusFor(x).key === "healthy").length;
+      const pct = Math.round((healthy / groups) * 100);
+      const bar = document.getElementById("healthBar");
+      const barM = document.getElementById("healthBarMobile");
+      bar.style.width = pct + "%";
+      barM.style.width = pct + "%";
+
+      const lowGroups = groups - healthy;
+      document.getElementById("healthText").textContent = `${pct}% (${lowGroups} low)`;
+      document.getElementById("healthTextMobile").textContent = `${pct}% (${lowGroups} low)`;
+    }
+
+    function renderTable(){
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const sf = document.getElementById("statusFilter").value;
+
+      const filtered = state.inventory
+        .slice()
+        .sort((a,b)=> a.group.localeCompare(b.group))
+        .filter(item => item.group.toLowerCase().includes(q))
+        .filter(item => sf === "all" ? true : statusFor(item).key === sf);
+
+      const tbody = document.getElementById("tableBody");
+      tbody.innerHTML = "";
+
+      filtered.forEach(item => {
+        const st = statusFor(item);
+        const days = daysUntil(item.expiry);
+        const expiryLabel = item.expiry ? item.expiry : "—";
+        const expiryMeta = (days === null) ? "" :
+          (days < 0 ? `Expired ${Math.abs(days)}d ago` : `${days}d left`);
+
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-white/3 transition";
+        tr.innerHTML = `
+          <td class="px-4 sm:px-5 py-4">
+            <div class="flex items-center gap-3">
+              <div class="h-10 w-10 rounded-xl border border-white/10 bg-white/5 grid place-items-center">
+                <span class="text-sm font-semibold">${escapeHtml(item.group)}</span>
+              </div>
+              <div>
+                <div class="text-sm font-semibold">${escapeHtml(item.group)}</div>
+                <div class="text-xs text-white/55">Type: Whole blood</div>
+              </div>
+            </div>
+          </td>
+
+          <td class="px-4 sm:px-5 py-4">
+            <div class="text-sm font-semibold">${item.units.toLocaleString()}</div>
+            <div class="text-xs text-white/55">units</div>
+          </td>
+
+          <td class="px-4 sm:px-5 py-4">
+            <div class="flex items-center gap-2">
+              <input data-threshold="${escapeAttr(item.group)}" type="number" min="0" step="1"
+                class="field w-24 h-10 rounded-xl bg-white/5 border border-white/10 text-sm text-white px-3"
+                value="${item.threshold}" />
+              <button data-save-threshold="${escapeAttr(item.group)}" class="inline-flex items-center justify-center h-10 w-10 rounded-xl border border-white/10 hover:border-white/20 hover:bg-white/5 transition" aria-label="Save threshold">
+                <i data-lucide="check" class="h-4.5 w-4.5"></i>
+              </button>
+            </div>
+            <div class="text-xs text-white/45 mt-1">min units</div>
+          </td>
+
+          <td class="px-4 sm:px-5 py-4">
+            <div class="text-sm font-semibold">${escapeHtml(expiryLabel)}</div>
+            <div class="text-xs ${days !== null && days <= 7 ? "text-amber-100/80" : "text-white/55"}">${escapeHtml(expiryMeta)}</div>
+          </td>
+
+          <td class="px-4 sm:px-5 py-4">
+            <span class="inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold ${st.cls}">
+              <span class="h-2 w-2 rounded-full ${st.dot}"></span>
+              ${st.label}
+            </span>
+          </td>
+
+          <td class="px-4 sm:px-5 py-4">
+            <div class="flex items-center justify-end gap-2">
+              <button data-adjust="${escapeAttr(item.group)}" data-mode="remove"
+                class="inline-flex items-center justify-center h-10 w-10 rounded-xl border border-white/10 hover:border-white/20 hover:bg-white/5 transition" aria-label="Remove units">
+                <i data-lucide="minus" class="h-4.5 w-4.5"></i>
+              </button>
+              <button data-adjust="${escapeAttr(item.group)}" data-mode="add"
+                class="inline-flex items-center justify-center h-10 w-10 rounded-xl border border-white/10 hover:border-white/20 hover:bg-white/5 transition" aria-label="Add units">
+                <i data-lucide="plus" class="h-4.5 w-4.5"></i>
+              </button>
+              <button data-edit="${escapeAttr(item.group)}"
+                class="inline-flex items-center justify-center h-10 w-10 rounded-xl bg-white/5 border border-white/10 hover:border-white/20 hover:bg-white/8 transition" aria-label="Edit group">
+                <i data-lucide="pencil" class="h-4.5 w-4.5"></i>
+              </button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      // Re-render icons inside injected content
+      lucide.createIcons();
+
+      // Wire row actions
+      tbody.querySelectorAll("[data-adjust]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const group = btn.getAttribute("data-adjust");
+          const mode = btn.getAttribute("data-mode");
+          quickAdjust(group, mode === "add" ? 1 : -1);
+        });
+      });
+
+      tbody.querySelectorAll("[data-edit]").forEach(btn => {
+        btn.addEventListener("click", () => openModal(btn.getAttribute("data-edit")));
+      });
+
+      tbody.querySelectorAll("[data-save-threshold]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const group = btn.getAttribute("data-save-threshold");
+          const input = tbody.querySelector(`input[data-threshold="${cssEscape(group)}"]`);
+          const val = Math.max(0, Math.floor(Number(input.value || 0)));
+          updateItem(group, { threshold: val });
+          toast("Threshold saved", `${group} threshold set to ${val}.`, "check");
+        });
+      });
+
+      computeKPIs(filtered);
+      renderAlerts();
+    }
+
+    function renderAlerts(){
+      const alerts = state.inventory
+        .slice()
+        .sort((a,b)=> a.group.localeCompare(b.group))
+        .filter(x => ["low","critical","out"].includes(statusFor(x).key));
+
+      const list = document.getElementById("alertList");
+      list.innerHTML = "";
+      document.getElementById("alertBadge").textContent = `${alerts.length} alert(s)`;
+
+      if(alerts.length === 0){
+        list.innerHTML = `
+          <div class="rounded-xl border border-emerald-400/20 bg-emerald-400/10 p-3">
+            <div class="flex items-center gap-2">
+              <i data-lucide="check-circle-2" class="h-4.5 w-4.5 text-emerald-100"></i>
+              <div class="text-sm font-semibold text-emerald-50">All good</div>
+            </div>
+            <div class="mt-1 text-xs text-emerald-50/70">No groups are below threshold.</div>
+          </div>
+        `;
+      } else {
+        alerts.forEach(item => {
+          const st = statusFor(item);
+          const need = Math.max(0, item.threshold - item.units);
+          const d = daysUntil(item.expiry);
+          const exp = (d === null) ? "" : (d <= 7 ? `• ${d < 0 ? "expired" : `${d}d to expiry`}` : "");
+
+          const el = document.createElement("div");
+          el.className = "rounded-xl border border-white/10 bg-white/5 p-3 hover:bg-white/8 transition";
+          el.innerHTML = `
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="text-sm font-semibold">${escapeHtml(item.group)}</span>
+                  <span class="inline-flex items-center gap-2 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${st.cls}">
+                    <span class="h-1.5 w-1.5 rounded-full ${st.dot}"></span>
+                    ${st.label}
+                  </span>
+                </div>
+                <div class="mt-1 text-xs text-white/60">
+                  Units: <span class="font-semibold text-white/80">${item.units}</span> • Threshold: <span class="font-semibold text-white/80">${item.threshold}</span>
+                  <span class="text-white/50"> ${exp}</span>
+                </div>
+              </div>
+              <button class="inline-flex items-center justify-center h-9 w-9 rounded-xl border border-white/10 hover:border-white/20 hover:bg-white/5 transition"
+                aria-label="Open editor" onclick="openModal('${escapeJs(item.group)}')">
+                <i data-lucide="pencil" class="h-4.5 w-4.5"></i>
+              </button>
+            </div>
+            <div class="mt-2 text-xs text-white/55">
+              Suggested: add <span class="font-semibold text-white/80">${need}</span> unit(s) to meet threshold.
+            </div>
+          `;
+          list.appendChild(el);
+        });
+      }
+
+      // Tips
+      const tips = document.getElementById("tips");
+      tips.innerHTML = "";
+      const expiring = state.inventory.filter(x => {
+        const d = daysUntil(x.expiry);
+        return d !== null && d <= 7;
+      }).sort((a,b)=> (daysUntil(a.expiry) ?? 999) - (daysUntil(b.expiry) ?? 999));
+
+      const low = state.inventory.filter(x => ["critical","out"].includes(statusFor(x).key)).sort((a,b)=> statusFor(a).key.localeCompare(statusFor(b).key));
+
+      const tipItems = [];
+
+      if(low.length){
+        const top = low.slice(0,3).map(x => x.group).join(", ");
+        tipItems.push(`Prioritize collection drives for <span class="font-semibold text-white/85">${escapeHtml(top)}</span> (critical/out).`);
+      } else {
+        tipItems.push(`Maintain momentum: schedule weekly donor outreach to keep buffers above thresholds.`);
+      }
+
+      if(expiring.length){
+        const soon = expiring.slice(0,3).map(x => `${x.group} (${Math.max(daysUntil(x.expiry),0)}d)`).join(", ");
+        tipItems.push(`Use FIFO: issue near-expiry units first — <span class="font-semibold text-white/85">${escapeHtml(soon)}</span>.`);
+      } else {
+        tipItems.push(`No near-term expiries detected. Keep logging earliest batch expiry for accuracy.`);
+      }
+
+      tipItems.push(`Review thresholds quarterly based on seasonal demand and hospital requests.`);
+      tipItems.forEach(t => {
+        const li = document.createElement("li");
+        li.className = "rounded-xl border border-white/10 bg-white/5 p-3";
+        li.innerHTML = `<div class="flex gap-2"><i data-lucide="lightbulb" class="h-4.5 w-4.5 text-amber-100 mt-0.5"></i><div>${t}</div></div>`;
+        tips.appendChild(li);
+      });
+
+      lucide.createIcons();
+    }
+
+    function updateItem(group, patch){
+      const idx = state.inventory.findIndex(x => x.group === group);
+      if(idx === -1) return;
+
+      state.inventory[idx] = { ...state.inventory[idx], ...patch };
+      renderTable();
+    }
+
+
+    function quickAdjust(group, delta){
+      const item = state.inventory.find(x => x.group === group);
+      if(!item) return;
+      const next = clamp(item.units + delta, 0, 9999);
+      updateItem(group, { units: next });
+      toast("Updated units", `${group} is now ${next} unit(s).`, delta > 0 ? "plus" : "minus");
+    }
+
+    // Modal
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    function openModal(group){
+      const item = state.inventory.find(x => x.group === group) || state.inventory[0];
+      if(!item) return;
+
+      // Populate select
+      const sel = document.getElementById("formGroup");
+      sel.innerHTML = state.inventory
+        .slice()
+        .sort((a,b)=> a.group.localeCompare(b.group))
+        .map(x => `<option value="${escapeAttr(x.group)}">${escapeHtml(x.group)}</option>`)
+        .join("");
+      sel.value = item.group;
+
+      // Populate fields
+      document.getElementById("formUnits").value = "";
+      document.getElementById("formThreshold").value = item.threshold;
+      document.getElementById("formExpiry").value = item.expiry || "";
+      updateDaysLeft();
+
+      modalBackdrop.classList.remove("hidden");
+      modalBackdrop.classList.add("flex");
+      document.body.style.overflow = "hidden";
+    }
+    function closeModal(){
+      modalBackdrop.classList.add("hidden");
+      modalBackdrop.classList.remove("flex");
+      document.body.style.overflow = "";
+    }
+
+    // Drawer
+    const drawerBackdrop = document.getElementById("drawerBackdrop");
+    const drawer = document.getElementById("drawer");
+    function openDrawer(){
+      drawerBackdrop.classList.add("open");
+      drawer.classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+    function closeDrawer(){
+      drawerBackdrop.classList.remove("open");
+      drawer.classList.remove("open");
+      document.body.style.overflow = "";
+    }
+    window.__closeDrawer = closeDrawer;
+
+    // Toast
+    let toastTimer = null;
+    function toast(title, msg, icon){
+      const t = document.getElementById("toast");
+      document.getElementById("toastTitle").textContent = title;
+      document.getElementById("toastMsg").textContent = msg;
+      const iconWrap = document.getElementById("toastIcon");
+      iconWrap.innerHTML = `<i data-lucide="${icon || "check"}" class="h-5 w-5"></i>`;
+      lucide.createIcons();
+
+      t.classList.add("show");
+      if(toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 3200);
+    }
+
+    // Escape helpers
+    function escapeHtml(str){
+      return String(str).replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+    }
+    function escapeAttr(str){ return escapeHtml(str).replace(/"/g, "&quot;"); }
+    function escapeJs(str){ return String(str).replace(/\\/g,"\\\\").replace(/'/g,"\\'").replace(/\n/g,"\\n"); }
+    function cssEscape(str){
+      // minimal css escape for attribute selector value
+      return String(str).replace(/"/g, '\\"');
+    }
+
+    function updateDaysLeft(){
+      const v = document.getElementById("formExpiry").value;
+      const d = daysUntil(v);
+      const el = document.getElementById("daysLeft");
+      if(!v || d === null) el.textContent = "—";
+      else if(d < 0) el.textContent = `Expired`;
+      else el.textContent = `${d} day(s)`;
+    }
+
+    // Export CSV
+    function exportCSV(){
+      const headers = ["Blood Group","Units","Threshold","Next Expiry","Status"];
+      const rows = state.inventory
+        .slice()
+        .sort((a,b)=> a.group.localeCompare(b.group))
+        .map(x => [x.group, x.units, x.threshold, x.expiry || "", statusFor(x).label]);
+      const csv = [headers, ...rows].map(r => r.map(cell => {
+        const s = String(cell ?? "");
+        return /[",\n]/.test(s) ? `"${s.replace(/"/g,'""')}"` : s;
+      }).join(",")).join("\n");
+
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `blood-inventory-${new Date().toISOString().slice(0,10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+
+      toast("Exported", "Inventory CSV downloaded.", "download");
+    }
+
+    function copyAlertSummary(){
+      const alerts = state.inventory
+        .filter(x => ["low","critical","out"].includes(statusFor(x).key))
+        .sort((a,b)=> a.group.localeCompare(b.group));
+
+      const lines = alerts.length
+        ? alerts.map(x => `${x.group}: ${x.units}/${x.threshold} (${statusFor(x).label})`).join("\n")
+        : "No low stock alerts.";
+
+      navigator.clipboard?.writeText(lines).then(() => {
+        toast("Copied", "Alert summary copied to clipboard.", "copy");
+      }).catch(() => {
+        toast("Copy failed", "Clipboard permission not available.", "alert-triangle");
+      });
+    }
+
+    function notifyStaff(){
+      const alerts = state.inventory.filter(x => ["low","critical","out"].includes(statusFor(x).key));
+      if(alerts.length === 0){
+        toast("No alerts", "No low stock items to notify.", "check-circle-2");
+        return;
+      }
+      toast("Notification queued", "Demo action — integrate email/SMS in backend.", "send");
+    }
+
+    function markAlertsReviewed(){
+      state.reviewedAlertsAt = new Date();
+      toast("Reviewed", "Alerts marked as reviewed.", "check-check");
+    }
+
+    // function resetDemo(){
+    //   localStorage.removeItem(STORAGE_KEY);
+    //   state.inventory = structuredClone(defaultInventory);
+    //   state.lastUpdated = new Date();
+    //   toast("Reset complete", "Demo inventory restored.", "rotate-ccw");
+    //   renderTable();
+    // }
+
+    // Contrast toggle (subtle)
+    let contrastOn = false;
+    function toggleContrast(){
+      contrastOn = !contrastOn;
+      if(contrastOn){
+        document.documentElement.style.setProperty("--card", "rgba(255,255,255,.08)");
+        document.documentElement.style.setProperty("--card2", "rgba(255,255,255,.12)");
+        toast("Contrast", "High contrast mode enabled.", "sparkles");
+      } else {
+        document.documentElement.style.setProperty("--card", "rgba(255,255,255,.06)");
+        document.documentElement.style.setProperty("--card2", "rgba(255,255,255,.09)");
+        toast("Contrast", "High contrast mode disabled.", "sparkles");
+      }
+    }
+
+    // Wire events
+    window.addEventListener("DOMContentLoaded", () => {
+      lucide.createIcons();
+      document.getElementById("year").textContent = new Date().getFullYear();
+
+      // Initial render
+      renderTable();
+
+      // Search/filter
+      document.getElementById("searchInput").addEventListener("input", renderTable);
+      document.getElementById("statusFilter").addEventListener("change", renderTable);
+
+      // Export
+      document.getElementById("btnExport").addEventListener("click", exportCSV);
+
+      // Theme toggle
+      document.getElementById("btnTheme").addEventListener("click", toggleContrast);
+
+      // Modal open buttons
+      const openers = ["btnOpenAdd","btnOpenAdd2","btnQuickAdd","btnAddMobile","btnOpenAddMobileNav"];
+      openers.forEach(id => {
+        const el = document.getElementById(id);
+        if(el) el.addEventListener("click", () => {
+          closeDrawer();
+          openModal(state.inventory[0]?.group || "A+");
+        });
+      });
+
+      // Alerts open buttons (scroll into view)
+      const alertsOpeners = ["btnOpenAlerts","btnOpenAlertsMobileNav"];
+      alertsOpeners.forEach(id => {
+        const el = document.getElementById(id);
+        if(el) el.addEventListener("click", () => {
+          closeDrawer();
+          document.getElementById("alertList").scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      });
+
+      // Reset
+      // document.getElementById("btnReset").addEventListener("click", resetDemo);
+      // document.getElementById("btnResetMobile").addEventListener("click", () => { closeDrawer(); resetDemo(); });
+
+      // Modal close
+      document.getElementById("btnCloseModal").addEventListener("click", closeModal);
+      modalBackdrop.addEventListener("click", (e) => { if(e.target === modalBackdrop) closeModal(); });
+
+      // Drawer
+      document.getElementById("btnOpenSidebar").addEventListener("click", openDrawer);
+      document.getElementById("btnCloseSidebar").addEventListener("click", closeDrawer);
+      drawerBackdrop.addEventListener("click", closeDrawer);
+
+      // Toast close
+      document.getElementById("toastClose").addEventListener("click", () => document.getElementById("toast").classList.remove("show"));
+
+      // Form
+      document.getElementById("formExpiry").addEventListener("change", updateDaysLeft);
+      document.getElementById("formGroup").addEventListener("change", () => {
+        const group = document.getElementById("formGroup").value;
+        const item = state.inventory.find(x => x.group === group);
+        if(item){
+          document.getElementById("formThreshold").value = item.threshold;
+          document.getElementById("formExpiry").value = item.expiry || "";
+          updateDaysLeft();
+        }
+      });
+
+      document.getElementById("editForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const group = document.getElementById("formGroup").value;
+        const op = document.querySelector('input[name="op"]:checked')?.value || "add";
+        const units = Math.max(0, Math.floor(Number(document.getElementById("formUnits").value || 0)));
+        const thresholdRaw = document.getElementById("formThreshold").value;
+        const expiry = document.getElementById("formExpiry").value;
+
+        const item = state.inventory.find(x => x.group === group);
+        if(!item) return;
+
+        const delta = (op === "remove" ? -units : units);
+        const nextUnits = clamp(item.units + delta, 0, 9999);
+
+        const patch = { units: nextUnits };
+        if(thresholdRaw !== "" && Number.isFinite(+thresholdRaw)) patch.threshold = Math.max(0, Math.floor(+thresholdRaw));
+        if(expiry) patch.expiry = expiry;
+
+        updateItem(group, patch);
+        closeModal();
+        toast("Saved", `${group} updated successfully.`, "save");
+      });
+
+      document.getElementById("btnDeleteGroup").addEventListener("click", () => {
+        const group = document.getElementById("formGroup").value;
+        updateItem(group, { units: 0 });
+        closeModal();
+        toast("Stock cleared", `${group} set to 0 units.`, "trash-2");
+      });
+
+      // Alerts actions
+      document.getElementById("btnCopyAlertSummary").addEventListener("click", copyAlertSummary);
+      document.getElementById("btnNotify").addEventListener("click", notifyStaff);
+      document.getElementById("btnResolveAll").addEventListener("click", markAlertsReviewed);
+
+      // Keyboard shortcuts
+      window.addEventListener("keydown", (e) => {
+        if(e.key === "Escape"){
+          closeDrawer();
+          closeModal();
+          document.getElementById("toast").classList.remove("show");
+        }
+        if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k"){
+          e.preventDefault();
+          document.getElementById("searchInput").focus();
+        }
+      });
+    });
+
+    // Expose openModal for inline onclick usage in alerts
+    window.openModal = openModal;
+  </script>
+</body>
+</html>

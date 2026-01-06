@@ -1,0 +1,486 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="../assets/logo-removebg-preview.png" />
+    <title>BloodLink | Blood  Network</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Orbitron for headings, Inter for body -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            black: '#050505',
+                            dark: '#0a0a0a',
+                            red: '#ff2a2a',
+                            softred: '#ff4d4d',
+                            glow: '#ff0000'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Orbitron', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'neon': '0 0 10px rgba(255, 42, 42, 0.5), 0 0 20px rgba(255, 42, 42, 0.3)',
+                        'neon-hover': '0 0 20px rgba(255, 42, 42, 0.8), 0 0 40px rgba(255, 42, 42, 0.4)',
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom CSS for advanced effects */
+        body {
+            background-color: #050505;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        /* Background Grid Pattern */
+        .bg-grid-pattern {
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            mask-image: radial-gradient(circle at center, black 40%, transparent 100%);
+            -webkit-mask-image: radial-gradient(circle at center, black 40%, transparent 100%);
+        }
+
+        /* Radial Glow Behind Content */
+        .radial-glow {
+            background: radial-gradient(circle at center, rgba(255, 42, 42, 0.15) 0%, rgba(0, 0, 0, 0) 70%);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a0a0a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ff2a2a;
+        }
+
+        /* Smooth Transitions */
+        .transition-all-custom {
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* Glassmorphism Utilities */
+        .glass {
+            background: rgba(20, 20, 20, 0.4);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .glass-header {
+            background: rgba(5, 5, 5, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* Loading Overlay Animation */
+        .loader-bar {
+            width: 0%;
+            height: 2px;
+            background: #ff2a2a;
+            transition: width 0.5s ease;
+            box-shadow: 0 0 10px #ff2a2a;
+        }
+
+        /* Scanline Effect (Subtle) */
+        .scanline {
+            width: 100%;
+            height: 100px;
+            z-index: 10;
+            background: linear-gradient(0deg, rgba(0,0,0,0) 0%, rgba(255, 42, 42, 0.05) 50%, rgba(0,0,0,0) 100%);
+            opacity: 0.1;
+            position: absolute;
+            bottom: 100%;
+            animation: scanline 10s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes scanline {
+            0% { bottom: 100%; }
+            100% { bottom: -100%; }
+        }
+
+        /* Button Shine Effect */
+        .btn-shine {
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-shine::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: 0.5s;
+        }
+        .btn-shine:hover::after {
+            left: 100%;
+        }
+        
+        /* Input Focus Glow */
+        input:focus {
+            outline: none;
+            box-shadow: 0 0 0 1px #ff2a2a, 0 0 15px rgba(255, 42, 42, 0.3);
+        }
+
+        /* Magnetic Hover Wrapper */
+        .magnetic-area {
+            transition: transform 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col relative selection:bg-brand-red selection:text-white">
+
+    <!-- Ambient Background Effects -->
+    <div class="fixed inset-0 pointer-events-none z-0">
+        <div class="absolute top-0 left-0 w-full h-full bg-brand-black"></div>
+        <div class="absolute top-0 left-0 w-full h-full bg-grid-pattern"></div>
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] radial-glow opacity-60 blur-3xl"></div>
+        <div class="scanline"></div>
+    </div>
+
+    <!-- Loading Bar (Top) -->
+    <div id="loader" class="fixed top-0 left-0 z-[60] bg-brand-red h-0.5 w-0 transition-all duration-500"></div>
+
+    <!-- Header / Navigation -->
+    <header class="fixed top-0 w-full z-50 transition-all duration-300" id="main-header">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo Area -->
+                <div class="flex-shrink-0 flex items-center cursor-pointer group" onclick="resetView()">
+                    <div class="w-10 h-10 border border-brand-red/30 rounded flex items-center justify-center mr-3 group-hover:border-brand-red transition-colors duration-300 relative overflow-hidden">
+                        <div class="absolute inset-0 bg-brand-red/10 group-hover:bg-brand-red/20 transition-colors duration-300"></div>
+                        <svg class="w-6 h-6 text-brand-red relative z-10 group-hover:text-white group-hover:scale-110 transition-all duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                        </svg>
+                    </div>
+                    <span class="font-display font-bold text-xl tracking-wider text-white group-hover:text-brand-red transition-colors duration-300">BLOODLINK</span>
+                </div>
+
+                <!-- Right Actions (Hidden initially, can be used for theme or login later) -->
+                <div class="flex items-center space-x-4">
+                    <button class="text-gray-400 hover:text-white transition-colors text-sm font-medium hidden sm:block">Support</button>
+                    <a href="admin.html" class="px-4 py-1.5 text-xs font-bold uppercase tracking-wider border border-gray-700 rounded hover:border-brand-red hover:text-brand-red transition-all duration-300">
+                        Admin Login</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow flex items-center justify-center relative z-10 px-4 pt-20 pb-10">
+        
+        <div class="max-w-4xl w-full mx-auto text-center space-y-8">
+
+            <!-- Logo / Hero Visual (Subtle) -->
+            <div class="mb-8 animate-float opacity-80" id="hero-logo">
+                <div class="inline-block p-6 rounded-2xl glass border border-brand-red/20 shadow-neon relative group overflow-hidden">
+                    <!-- Decorative corner accents -->
+                    <div class="absolute top-0 left-0 w-2 h-2 bg-brand-red"></div>
+                    <div class="absolute top-0 right-0 w-2 h-2 bg-brand-red"></div>
+                    <div class="absolute bottom-0 left-0 w-2 h-2 bg-brand-red"></div>
+                    <div class="absolute bottom-0 right-0 w-2 h-2 bg-brand-red"></div>
+
+                    <svg class="w-20 h-20 text-brand-red mx-auto block drop-shadow-lg group-hover:scale-110 transition-transform duration-500" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2zm-2 1H8v-6c0-2.48 1.51-4.5 4-4.5s4 2.02 4 4.5v6z"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Main Title -->
+            <div class="space-y-3" id="main-text">
+                <h1 class="text-4xl md:text-6xl font-display font-black tracking-tight text-white leading-tight">
+                    BLOOD <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-red to-pink-300">LIFE</span> <br class="hidden md:block" /> NETWORK
+                </h1>
+                <p class="text-gray-400 text-lg md:text-xl max-w-2xl mx-auto font-light leading-relaxed">
+                    Connect. Save. Empower.
+                </p>
+            </div>
+
+            <!-- Selection Interface (The Core Request) -->
+            <div id="selection-interface" class="mt-12 grid grid-cols-1 md:grid-cols-2 gap-4 max-w-2xl mx-auto transform transition-all duration-700 translate-y-4 opacity-0">
+                
+                <!-- DONOR BUTTON -->
+                <button onclick="handleChoice('donor')" class="group magnetic-area relative w-full py-6 rounded-xl border-2 border-brand-red/30 bg-brand-dark/60 backdrop-blur-sm hover:bg-brand-red hover:border-brand-red transition-all duration-300 hover:shadow-neon-hover overflow-hidden btn-shine text-left px-8 flex flex-col justify-center">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-2xl md:text-3xl font-display font-bold text-white group-hover:text-white tracking-wide">DONOR</span>
+                        <span class="text-brand-red group-hover:text-white transition-colors duration-300">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                        </span>
+                    </div>
+                    <span class="text-sm text-gray-400 group-hover:text-red-100 transition-colors duration-300 block">Give the Gift of Life</span>
+                </button>
+
+                <!-- REQUESTER BUTTON -->
+                <button onclick="handleChoice('request')" class="group magnetic-area relative w-full py-6 rounded-xl border-2 border-gray-700/50 bg-gray-900/40 backdrop-blur-sm hover:bg-gray-800 hover:border-brand-red transition-all duration-300 hover:shadow-neon-hover overflow-hidden btn-shine text-left px-8 flex flex-col justify-center">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-2xl md:text-3xl font-display font-bold text-white group-hover:text-white tracking-wide">REQUEST</span>
+                        <span class="text-gray-500 group-hover:text-brand-red transition-colors duration-300">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                        </span>
+                    </div>
+                    <span class="text-sm text-gray-400 group-hover:text-red-100 transition-colors duration-300 block">Find the Help you need</span>
+                </button>
+
+            </div>
+
+            <!-- Form Container (Hidden Initially)  -->
+            <div id="form-container" class="hidden mt-8 max-w-md mx-auto w-full text-left animate-float">
+                <div class="glass p-6 rounded-2xl border border-brand-red/20">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 id="form-title" class="text-xl font-display font-bold text-white">New Registration</h2>
+                        <button onclick="resetView()" class="text-gray-400 hover:text-brand-red transition-colors">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                        </button>
+                    </div>
+                    
+                    <form id="input-form" onsubmit="handleFormSubmit(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Full Name</label>
+                            <input type="text" required placeholder="John Doe" class="w-full bg-black/40 border border-gray-700 rounded-lg px-4 py-3 text-white placeholder-gray-600 focus:border-brand-red transition-colors">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Blood Group</label>
+                            <select id="blood-group" class="w-full bg-black/40 border border-gray-700 rounded-lg px-4 py-3 text-white placeholder-gray-600 focus:border-brand-red transition-colors appearance-none">
+                                <option value="" disabled selected>Select Group</option>
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Contact Phone</label>
+                            <input type="tel" required placeholder="+1 (555) 000-0000" class="w-full bg-black/40 border border-gray-700 rounded-lg px-4 py-3 text-white placeholder-gray-600 focus:border-brand-red transition-colors">
+                        </div>
+                        
+                        <button type="submit" class="w-full bg-brand-red hover:bg-brand-softred text-white font-bold py-3 rounded-lg shadow-neon hover:shadow-neon-hover transition-all duration-300 transform active:scale-95 mt-2">
+                            SUBMIT REGISTRY
+                        </button>
+                    </form>
+                </div>
+            </div> 
+
+            <!-- Success Message (Hidden) -->
+            <div id="success-message" class="hidden mt-8 max-w-md mx-auto w-full">
+                <div class="glass p-8 rounded-2xl border border-green-500/30 bg-green-900/10">
+                    <div class="flex flex-col items-center text-center">
+                        <div class="w-16 h-16 rounded-full bg-green-500/20 flex items-center justify-center mb-4 animate-pulse">
+                            <svg class="w-8 h-8 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                        </div>
+                        <h3 class="text-2xl font-display font-bold text-white mb-2">Registration Complete</h3>
+                        <p class="text-gray-400 mb-6">Thank you. Our team will verify your details shortly.</p>
+                        <button onclick="resetView()" class="text-brand-red hover:text-white transition-colors font-bold text-sm uppercase tracking-widest">Return Home</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="relative z-10 py-6 text-center text-gray-600 text-xs">
+        <p>&copy; 2026 BloodLink Network. All rights reserved.</p>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // DOM Elements
+        const loader = document.getElementById('loader');
+        const heroLogo = document.getElementById('hero-logo');
+        const mainText = document.getElementById('main-text');
+        const selectionInterface = document.getElementById('selection-interface');
+        const formContainer = document.getElementById('form-container');
+        const formTitle = document.getElementById('form-title');
+        const successMessage = document.getElementById('success-message');
+        const bloodSelect = document.getElementById('blood-group');
+
+        // Trigger animations on load
+        window.addEventListener('load', () => {
+            // Simulate loading bar
+            loader.style.width = '100%';
+            setTimeout(() => {
+                loader.style.opacity = '0';
+            }, 500);
+
+            // Animate elements in
+            setTimeout(() => {
+                heroLogo.classList.remove('opacity-80');
+                heroLogo.classList.add('opacity-100', 'animate-float');
+                
+                mainText.classList.remove('opacity-0', 'translate-y-4');
+                mainText.classList.add('opacity-100', 'translate-y-0', 'transition-all', 'duration-1000');
+
+                selectionInterface.classList.remove('opacity-0', 'translate-y-4');
+                selectionInterface.classList.add('opacity-100', 'translate-y-0');
+            }, 600);
+        });
+
+        // Handle Choice (Donor or Request)
+        function handleChoice(type) {
+                const btn = event.currentTarget;
+
+                // Small click animation (keep your UX polish)
+                btn.classList.add('scale-95', 'brightness-110');
+                setTimeout(() => {
+                    btn.classList.remove('scale-95', 'brightness-110');
+                }, 150);
+
+                // Decide target page
+                let targetPage = "";
+                if (type === "donor") {
+                    targetPage = "donor.html";
+                } else if (type === "request") {
+                    targetPage = "request.html";
+                }
+
+                // Smooth exit animation (optional but pro)
+                const container = document.getElementById("selection-interface");
+                container.style.opacity = "0";
+                container.style.transform = "translateY(-10px)";
+
+                // Redirect after animation
+                setTimeout(() => {
+                    window.location.href = targetPage;
+                }, 300);
+            }
+
+        // Handle Form Submit
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerText;
+            
+            // Loading State
+            submitBtn.innerText = "PROCESSING...";
+            submitBtn.classList.add('opacity-75', 'cursor-wait');
+            submitBtn.disabled = true;
+
+            // Simulate API Call
+            setTimeout(() => {
+                // Hide Form
+                formContainer.style.opacity = '0';
+                formContainer.style.transform = 'translateY(-10px)';
+                
+                setTimeout(() => {
+                    formContainer.classList.add('hidden');
+                    
+                    // Show Success
+                    successMessage.classList.remove('hidden');
+                    successMessage.style.opacity = '0';
+                    successMessage.style.transform = 'scale(0.9)';
+                    
+                    requestAnimationFrame(() => {
+                        successMessage.style.transition = 'all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1)';
+                        successMessage.style.opacity = '1';
+                        successMessage.style.transform = 'scale(1)';
+                    });
+
+                    // Reset Button State (for next time)
+                    submitBtn.innerText = originalText;
+                    submitBtn.classList.remove('opacity-75', 'cursor-wait');
+                    submitBtn.disabled = false;
+                    
+                    // Clear Inputs
+                    e.target.reset();
+
+                }, 300);
+            }, 1500);
+        }
+
+        // Reset View
+        function resetView() {
+            // Hide Form & Success
+            formContainer.classList.add('hidden');
+            successMessage.classList.add('hidden');
+
+            // Reset Form Inputs
+            document.getElementById('input-form').reset();
+
+            // Show Selection Interface
+            selectionInterface.style.display = 'grid';
+            // Slight delay to allow display:grid to apply before opacity transition
+            requestAnimationFrame(() => {
+                selectionInterface.style.opacity = '1';
+                selectionInterface.style.transform = 'translateY(0)';
+            });
+        }
+
+        // 3D Tilt Effect Logic (Mouse Move)
+        document.addEventListener('mousemove', (e) => {
+            const cards = document.querySelectorAll('.magnetic-area');
+            const mouseX = e.clientX / window.innerWidth;
+            const mouseY = e.clientY / window.innerHeight;
+
+            cards.forEach(card => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+
+                // Only animate if mouse is inside the card
+                if(x >= 0 && x <= rect.width && y >= 0 && y <= rect.height) {
+                    const centerX = rect.width / 2;
+                    const centerY = rect.height / 2;
+                    const rotateX = ((y - centerY) / centerY) * -5; // Max rotation deg
+                    const rotateY = ((x - centerX) / centerX) * 5;
+
+                    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.02)`;
+                    card.style.borderColor = 'rgba(255, 42, 42, 0.6)';
+                } else {
+                    card.style.transform = `perspective(1000px) rotateX(0) rotateY(0) scale(1)`;
+                    if(!card.classList.contains('group:hover')) { // Reset border color roughly
+                         card.style.borderColor = card.getAttribute('onclick').includes('donor') ? 'rgba(255, 42, 42, 0.3)' : 'rgba(55, 65, 81, 0.5)';
+                    }
+                }
+            });
+        });
+
+        // Add slight parallax to the background logo
+        const mainContainer = document.querySelector('main');
+        mainContainer.addEventListener('mousemove', (e) => {
+            const x = (e.clientX / window.innerWidth - 0.5) * 20;
+            const y = (e.clientY / window.innerHeight - 0.5) * 20;
+            heroLogo.style.transform = `translate(${x}px, ${y}px)`;
+        });
+
+    </script>
+</body>
+</html>

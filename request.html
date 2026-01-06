@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" type="image/png" href="../assets/logo-removebg-preview.png" />
+  <title>BloodLink — Request Blood</title>
+  <meta name="description" content="BloodLink is a modern Blood Bank Management System. Request blood easily with a clean, responsive UI." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-grad: radial-gradient(1200px 700px at 100% -10%, rgba(239,68,68,0.25) 0%, transparent 60%),
+                 radial-gradient(900px 600px at -10% 110%, rgba(190,24,93,0.25) 0%, transparent 60%),
+                 linear-gradient(180deg, #0b0f14 0%, #0a0d12 100%);
+    }
+    html, body { height: 100%; }
+    .glass {
+      backdrop-filter: saturate(140%) blur(14px);
+      -webkit-backdrop-filter: saturate(140%) blur(14px);
+      background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.04));
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .card {
+      background: rgba(16,19,26,0.75);
+      border: 1px solid rgba(255,255,255,0.08);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.05);
+    }
+    .ring-animated {
+      animation: ring 1.1s ease-in-out 2;
+    }
+    @keyframes ring {
+      0% { transform: rotate(0); }
+      15% { transform: rotate(15deg); }
+      30% { transform: rotate(-10deg); }
+      45% { transform: rotate(8deg); }
+      60% { transform: rotate(-5deg); }
+      75% { transform: rotate(3deg); }
+      100% { transform: rotate(0); }
+    }
+    .shine {
+      position: relative;
+      overflow: hidden;
+    }
+    .shine::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent 0%, rgba(255,255,255,0.18) 25%, transparent 50%);
+      transform: translateX(-120%);
+    }
+    .shine:hover::after {
+      transition: transform .8s ease;
+      transform: translateX(120%);
+    }
+    .dot {
+      width: 6px; height: 6px; border-radius: 9999px;
+      background: #ef4444; box-shadow: 0 0 0 0 rgba(239,68,68,0.7);
+      animation: pulseDot 2s infinite;
+    }
+    @keyframes pulseDot {
+      0% { box-shadow: 0 0 0 0 rgba(239,68,68,0.6); }
+      70% { box-shadow: 0 0 0 10px rgba(239,68,68,0); }
+      100% { box-shadow: 0 0 0 0 rgba(239,68,68,0); }
+    }
+    .focus-ring:focus-visible {
+      outline: 2px solid #ef4444;
+      outline-offset: 2px;
+    }
+    .gradient-text {
+      background: linear-gradient(90deg, #f87171 0%, #fb7185 30%, #f43f5e 60%, #ef4444 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .badge {
+      background: linear-gradient(180deg, rgba(248,113,113,0.18), rgba(244,63,94,0.18));
+      border: 1px solid rgba(244,63,94,0.35);
+    }
+    .bg-surface {
+      background: var(--bg-grad);
+    }
+
+    /* Fix select + option visibility in dark theme */
+select {
+  background-color: #0f172a;
+  color: #ffffff;
+}
+
+select option {
+  background-color: #0f172a;
+  color: #ffffff;
+}
+  </style>
+</head>
+<body class="min-h-screen bg-surface text-slate-100 antialiased">
+  <header class="sticky top-0 z-40">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="glass mt-4 rounded-2xl px-4 sm:px-6 py-3 flex items-center justify-between">
+        <a href="#" class="flex items-center gap-2 group">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-rose-600 to-red-500 grid place-items-center shadow-lg shadow-rose-900/30">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-white" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2s6 6.418 6 10.5A6 6 0 0 1 6 12.5C6 8.418 12 2 12 2z"/>
+            </svg>
+          </div>
+          <span class="text-lg font-semibold tracking-tight">BloodLink</span>
+        </a>
+        <nav class="hidden md:flex items-center gap-6">
+          <a href="#how" class="text-slate-300 hover:text-white transition">How it works</a>
+          <a href="#request" class="text-slate-300 hover:text-white transition">Request Blood</a>
+          <a href="#faq" class="text-slate-300 hover:text-white transition">FAQ</a>
+        </nav>
+        <div class="flex items-center gap-3">
+          <span class="hidden sm:flex items-center gap-2 text-xs text-slate-300 px-2 py-1 rounded-full badge">
+            <span class="dot"></span> Live availability sync
+          </span>
+          <a href="#request" class="shine inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-rose-600 to-red-500 px-4 py-2.5 text-sm font-medium shadow-lg shadow-rose-900/30 hover:shadow-rose-900/40 focus-ring">
+            Request Blood
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+            </svg>
+          </a>
+          <a href="home.html"
+            class="inline-flex items-center gap-2 rounded-xl
+                    bg-white/10 border border-white/20
+                    px-5 py-2.5 text-sm font-semibold text-white
+                    hover:bg-white/20 transition focus-ring">
+            Home
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="relative overflow-hidden">
+      <div class="absolute inset-0 pointer-events-none">
+        <div class="absolute -top-24 -right-20 w-80 h-80 rounded-full bg-rose-600/20 blur-3xl"></div>
+        <div class="absolute bottom-0 -left-24 w-80 h-80 rounded-full bg-fuchsia-600/10 blur-3xl"></div>
+      </div>
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-14 md:pt-20 pb-10">
+        <div class="grid md:grid-cols-2 gap-10 items-center">
+          <div>
+            <div class="inline-flex items-center gap-2 badge rounded-full px-3 py-1 text-xs text-slate-100 mb-4">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-rose-400" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2s6 6.418 6 10.5A6 6 0 0 1 6 12.5C6 8.418 12 2 12 2z"/></svg>
+              Fast, secure, and hospital verified
+            </div>
+            <h1 class="text-4xl sm:text-5xl md:text-6xl font-extrabold leading-tight">
+              Request Blood with
+              <span class="gradient-text">Speed & Confidence</span>
+            </h1>
+            <p class="mt-4 text-slate-300 text-base sm:text-lg">
+              Submit urgent and scheduled blood requests across hospitals. Track status, verify compatibility, and get real‑time availability updates.
+            </p>
+            <div class="mt-6 flex flex-wrap items-center gap-3">
+              <a href="#request" class="shine inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-rose-600 to-red-500 px-5 py-3 text-sm font-semibold shadow-lg shadow-rose-900/30 hover:shadow-rose-900/40 focus-ring">
+                Start Request
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path d="M10.75 3.75a.75.75 0 0 0-1.5 0v5.5H3.75a.75.75 0 0 0 0 1.5h5.5v5.5a.75.75 0 0 0 1.5 0v-5.5h5.5a.75.75 0 0 0 0-1.5h-5.5v-5.5z"/></svg>
+              </a>
+              <button id="callBtn" class="inline-flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold bg-white/5 hover:bg-white/10 border border-white/10 focus-ring">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-rose-400" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24c1.12.37 2.33.57 3.57.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.23.2 2.45.57 3.57a1 1 0 0 1-.25 1.02l-2.2 2.2z"/></svg>
+                24/7 Helpline
+              </button>
+            </div>
+            <div class="mt-8 grid grid-cols-3 gap-4 text-center">
+              <div class="card rounded-xl p-4">
+                <div class="text-2xl font-bold">120+</div>
+                <div class="text-xs text-slate-400">Hospitals</div>
+              </div>
+              <div class="card rounded-xl p-4">
+                <div class="text-2xl font-bold">8 Types</div>
+                <div class="text-xs text-slate-400">Blood Groups</div>
+              </div>
+              <div class="card rounded-xl p-4">
+                <div class="text-2xl font-bold">15min</div>
+                <div class="text-xs text-slate-400">Avg Response</div>
+              </div>
+            </div>
+          </div>
+          <div class="relative">
+            <div class="absolute -inset-4 md:-inset-6 blur-2xl opacity-60"
+                 style="background: radial-gradient(closest-side, rgba(244,63,94,0.35), transparent);"></div>
+            <div id="request" class="relative card rounded-2xl p-6 sm:p-7">
+              <div class="flex items-start justify-between mb-4">
+                <div>
+                  <h2 class="text-xl font-semibold">Request Blood</h2>
+                  <p class="text-sm text-slate-400">Complete the form to reach nearby blood banks</p>
+                </div>
+                <span class="badge rounded-full px-2 py-1 text-[10px] uppercase tracking-wide">Priority</span>
+              </div>
+              <form id="bloodForm" class="grid sm:grid-cols-2 gap-4">
+                <div class="sm:col-span-2">
+                  <label class="text-sm text-slate-300">Patient Name</label>
+                  <input required name="patient" type="text" placeholder="e.g., John Carter"
+                         class="mt-1 w-full rounded-xl bg-white/5 border border-white/10 px-3 py-2.5 placeholder-slate-500 focus-ring" />
+                </div>
+
+                <div>
+                  <label class="text-sm text-slate-300">Blood Group</label>
+                  <select required name="group" class="mt-1 w-full rounded-xl bg-white/5 border border-white/10 px-3 py-2.5 focus-ring">
+                    <option value="" disabled selected>Select</option>
+                    <option>O+</option><option>O-</option>
+                    <option>A+</option><option>A-</option>
+                    <option>B+</option><option>B-</option>
+                    <option>AB+</option><option>AB-</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="text-sm text-slate-300">Units Needed</label>
+                  <input required name="units" min="1" max="10" type="number" placeholder="e.g., 2"
+                         class="mt-1 w-full rounded-xl bg-white/5 border border-white/10 px-3 py-2.5 placeholder-slate-500 focus-ring" />
+                </div>
+
+                <div>
+                  <label class="text-sm text-slate-300">Urgency</label>
+                  <select required name="urgency" class="mt-1 w-full rounded-xl bg-white/5 border border-white/10 px-3 py-2.5 focus-ring">
+                    <option>Immediate</option>
+                    <option>Scheduled</option>
+                  </select>
+                </div>
+
+                <!--div>
+                  <label class="text-sm text-slate-300">Hospital</label>
+                  <input required name="hospital" type="text" placeholder="e.g., City Care Hospital"
+                         class="mt-1 w-full rounded-xl bg-white/5 border border-white/10 px-3 py-2.5 placeholder-slate-500 focus-ring" />
+                </div>-->
+
+                <div>
+                  <label class="text-sm text-slate-300">City</label>
+                  <input required name="city" type="text" placeholder="e.g., San Francisco"
+                         class="mt-1 w-full rounded-xl bg-white/5 border border-white/10 px-3 py-2.5 placeholder-slate-500 focus-ring" />
+                </div>
+
+                <div class="sm:col-span-2">
+                  <label class="text-sm text-slate-300">Contact Number</label>
+                  <input required name="phone" type="tel" inputmode="tel" placeholder="+92 55 000 1234"
+                         class="mt-1 w-full rounded-xl bg-white/5 border border-white/10 px-3 py-2.5 placeholder-slate-500 focus-ring" />
+                </div>
+
+                <!--div class="sm:col-span-2">
+                  <label class="text-sm text-slate-300">Additional Notes</label>
+                  <textarea name="notes" rows="3" placeholder="Crossmatch details, special requirements, etc."
+                            class="mt-1 w-full rounded-xl bg-white/5 border border-white/10 px-3 py-2.5 placeholder-slate-500 focus-ring"></textarea>
+                </div-->
+
+                <div class="sm:col-span-2 flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-2 text-sm text-slate-300">
+                    <input id="consent" type="checkbox" class="rounded border-white/20 bg-white/5 focus-ring">
+                    <label for="consent" class="select-none">I consent to be contacted by nearby blood banks</label>
+                  </div>
+                  <button type="submit" class="shine inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-rose-600 to-red-500 px-5 py-2.5 text-sm font-semibold shadow-lg shadow-rose-900/30 hover:shadow-rose-900/40 focus-ring">
+                    Submit Request
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M3 12l18-9-4 18-6-6-8-3z"/></svg>
+                  </button>
+                </div>
+
+                <div class="sm:col-span-2">
+                  <div id="formAlert" class="hidden mt-2 text-sm rounded-xl px-3 py-2"></div>
+                </div>
+              </form>
+
+              <div class="mt-6 grid sm:grid-cols-3 gap-3">
+                <div class="flex items-center gap-3 rounded-xl bg-white/5 border border-white/10 px-3 py-2">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                  <span class="text-sm text-slate-300">Stock synced today</span>
+                </div>
+                <div class="flex items-center gap-3 rounded-xl bg-white/5 border border-white/10 px-3 py-2">
+                  <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                  <span class="text-sm text-slate-300">Compatibility check</span>
+                </div>
+                <div class="flex items-center gap-3 rounded-xl bg-white/5 border border-white/10 px-3 py-2">
+                  <span class="w-2 h-2 rounded-full bg-rose-400"></span>
+                  <span class="text-sm text-slate-300">Emergency routing</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>      
+    </section>
+
+    <section id="how" class="relative py-12 sm:py-16">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="grid md:grid-cols-3 gap-6">
+          <div class="card rounded-2xl p-6">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-rose-600 to-red-500 grid place-items-center mb-3 shadow-md shadow-rose-900/30">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-white" viewBox="0 0 24 24" fill="currentColor"><path d="M4 12h16v2H4zM4 7h16v2H4zM4 17h16v2H4z"/></svg>
+            </div>
+            <h3 class="font-semibold text-lg">Fill Request</h3>
+            <p class="text-slate-400 text-sm mt-1">Provide patient, blood type, units, and urgency with contact info.</p>
+          </div>
+          <div class="card rounded-2xl p-6">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-rose-600 to-red-500 grid place-items-center mb-3 shadow-md shadow-rose-900/30">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-white" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22c4.97 0 9-3.582 9-8s-4.03-8-9-8-9 3.582-9 8 4.03 8 9 8zm1-13h2v6h-2V9zm-4 0h2v6H9V9z"/></svg>
+            </div>
+            <h3 class="font-semibold text-lg">Match & Verify</h3>
+            <p class="text-slate-400 text-sm mt-1">We match compatible units across nearby banks and hospitals.</p>
+          </div>
+          <div class="card rounded-2xl p-6">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-rose-600 to-red-500 grid place-items-center mb-3 shadow-md shadow-rose-900/30">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-white" viewBox="0 0 24 24" fill="currentColor"><path d="M5 12h14l-4 8H9l-4-8zM7 2h10l-2 4H9L7 2z"/></svg>
+            </div>
+            <h3 class="font-semibold text-lg">Confirm & Dispatch</h3>
+            <p class="text-slate-400 text-sm mt-1">Finalize details, then priority dispatch with live updates.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="py-12 sm:py-16">
+      <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+        <div class="card rounded-2xl p-6 sm:p-8">
+          <h2 class="text-2xl font-semibold mb-4">Common Questions</h2>
+          <div class="divide-y divide-white/10">
+            <details class="group py-3">
+              <summary class="flex cursor-pointer items-center justify-between">
+                <span class="text-sm sm:text-base">How quickly can I get blood in an emergency?</span>
+                <svg class="h-5 w-5 text-slate-400 transition group-open:rotate-180" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+              </summary>
+              <p class="mt-2 text-slate-400 text-sm">Immediate requests are prioritized and routed to the closest available units.</p>
+            </details>
+            <details class="group py-3">
+              <summary class="flex cursor-pointer items-center justify-between">
+                <span class="text-sm sm:text-base">Is my information secure?</span>
+                <svg class="h-5 w-5 text-slate-400 transition group-open:rotate-180" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+              </summary>
+              <p class="mt-2 text-slate-400 text-sm">We encrypt requests and share only with verified banks.</p>
+            </details>
+            <details class="group py-3">
+              <summary class="flex cursor-pointer items-center justify-between">
+                <span class="text-sm sm:text-base">Do I need a doctor’s prescription?</span>
+                <svg class="h-5 w-5 text-slate-400 transition group-open:rotate-180" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+              </summary>
+              <p class="mt-2 text-slate-400 text-sm">Hospitals usually require documentation at collection; we guide you through it.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pb-10">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="glass rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-rose-600 to-red-500 grid place-items-center shadow-lg shadow-rose-900/30">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-white" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2s6 6.418 6 10.5A6 6 0 0 1 6 12.5C6 8.418 12 2 12 2z"/>
+            </svg>
+          </div>
+          <p class="text-slate-300 text-sm">© <span id="year"></span> BloodLink. All rights reserved.</p>
+        </div>
+        <div class="flex items-center gap-2 text-xs text-slate-400">
+          <a href="#" class="hover:text-slate-200">Privacy</a>
+          <span>•</span>
+          <a href="#" class="hover:text-slate-200">Terms</a>
+          <span>•</span>
+          <a href="#" class="hover:text-slate-200">Contact</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 hidden z-50">
+    <div class="glass rounded-xl px-4 py-3 text-sm shadow-lg flex items-center gap-2">
+      <svg class="h-4 w-4 text-emerald-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path d="M16.704 5.29a1 1 0 0 1 .006 1.414l-7.25 7.318a1 1 0 0 1-1.43.01L3.29 9.59a1 1 0 1 1 1.42-1.41l3.02 3.03 6.54-6.6a1 1 0 0 1 1.434-.01z"/></svg>
+      <span id="toastMsg">Request submitted</span>
+    </div>
+  </div>
+
+  <script>
+    const yearEl = document.getElementById('year');
+    yearEl.textContent = new Date().getFullYear();
+
+    const callBtn = document.getElementById('callBtn');
+    callBtn.addEventListener('click', () => {
+      callBtn.classList.add('ring-animated');
+      setTimeout(() => callBtn.classList.remove('ring-animated'), 1200);
+      window.location.href = 'tel:+15550001234';
+    });
+
+    const form = document.getElementById('bloodForm');
+    const alertBox = document.getElementById('formAlert');
+    const toast = document.getElementById('toast');
+    const toastMsg = document.getElementById('toastMsg');
+
+    function showAlert(message, type = 'success') {
+      alertBox.classList.remove('hidden');
+      alertBox.textContent = message;
+      if (type === 'success') {
+        alertBox.className = 'mt-2 text-sm rounded-xl px-3 py-2 bg-emerald-500/10 border border-emerald-500/30 text-emerald-300';
+      } else {
+        alertBox.className = 'mt-2 text-sm rounded-xl px-3 py-2 bg-rose-500/10 border border-rose-500/30 text-rose-300';
+      }
+    }
+
+    function showToast(message) {
+      toastMsg.textContent = message;
+      toast.classList.remove('hidden');
+      toast.animate([{ transform: 'translate(-50%, 20px)', opacity: 0 }, { transform: 'translate(-50%, 0)', opacity: 1 }], { duration: 200, easing: 'ease-out', fill: 'forwards' });
+      setTimeout(() => {
+        toast.animate([{ transform: 'translate(-50%, 0)', opacity: 1 }, { transform: 'translate(-50%, 20px)', opacity: 0 }], { duration: 250, easing: 'ease-in', fill: 'forwards' }).onfinish = () => {
+          toast.classList.add('hidden');
+        };
+      }, 2400);
+    }
+
+    function validatePhone(value) {
+      const cleaned = value.replace(/[^\d+]/g, '');
+      return /^[+]?[\d]{7,15}$/.test(cleaned);
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(form).entries());
+      const consent = document.getElementById('consent').checked;
+
+      if (!consent) {
+        showAlert('Please provide consent to be contacted.', 'error');
+        return;
+      }
+      if (!validatePhone(data.phone || '')) {
+        showAlert('Enter a valid contact number with country code.', 'error');
+        return;
+      }
+      if (!data.group) {
+        showAlert('Select a blood group.', 'error');
+        return;
+      }
+
+      const payload = {
+        ...data,
+        timestamp: new Date().toISOString(),
+      };
+
+      console.log('Submitting request:', payload);
+
+      showAlert('Request submitted. We are matching availability near you.', 'success');
+      showToast('Blood request sent to nearby banks.');
+      form.reset();
+      document.getElementById('consent').checked = false;
+    });
+
+    // Accessibility improvements for keyboard users
+    document.querySelectorAll('a, button, input, select, textarea').forEach(el => {
+      el.classList.add('focus-ring');
+    });
+  </script>
+</body>
+</html>
